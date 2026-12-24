@@ -1,0 +1,246 @@
+{
+  "models": [
+    {
+      "name": "player",
+      "category": "character",
+      "ok": true,
+      "tris": 2058,
+      "bytes": 132256,
+      "budget": 2500,
+      "over_budget": false,
+      "seconds": 0.97
+    },
+    {
+      "name": "boat_base",
+      "category": "vehicle",
+      "ok": true,
+      "tris": 944,
+      "bytes": 57700,
+      "budget": 3000,
+      "over_budget": false,
+      "seconds": 0.15
+    },
+    {
+      "name": "boat_armor",
+      "category": "vehicle",
+      "ok": true,
+      "tris": 1166,
+      "bytes": 71204,
+      "budget": 3000,
+      "over_budget": false,
+      "seconds": 0.13
+    },
+    {
+      "name": "boat_lamp",
+      "category": "vehicle",
+      "ok": true,
+      "tris": 346,
+      "bytes": 23072,
+      "budget": 3000,
+      "over_budget": false,
+      "seconds": 0.07
+    },
+    {
+      "name": "boat_engine",
+      "category": "vehicle",
+      "ok": true,
+      "tris": 412,
+      "bytes": 29036,
+      "budget": 3000,
+      "over_budget": false,
+      "seconds": 0.1
+    },
+    {
+      "name": "forge_ruin",
+      "category": "building",
+      "ok": true,
+      "tris": 692,
+      "bytes": 46180,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.1
+    },
+    {
+      "name": "forge_rebuilt",
+      "category": "building",
+      "ok": true,
+      "tris": 1354,
+      "bytes": 86952,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.19
+    },
+    {
+      "name": "shipyard_ruin",
+      "category": "building",
+      "ok": true,
+      "tris": 644,
+      "bytes": 40936,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.09
+    },
+    {
+      "name": "shipyard_rebuilt",
+      "category": "building",
+      "ok": true,
+      "tris": 1326,
+      "bytes": 79680,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.14
+    },
+    {
+      "name": "lighthouse_ruin",
+      "category": "building",
+      "ok": true,
+      "tris": 912,
+      "bytes": 56772,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.1
+    },
+    {
+      "name": "lighthouse_rebuilt",
+      "category": "building",
+      "ok": true,
+      "tris": 842,
+      "bytes": 52420,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.18
+    },
+    {
+      "name": "npc_house_ruin",
+      "category": "building",
+      "ok": true,
+      "tris": 548,
+      "bytes": 35528,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.08
+    },
+    {
+      "name": "npc_house_rebuilt",
+      "category": "building",
+      "ok": true,
+      "tris": 1000,
+      "bytes": 65028,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.16
+    },
+    {
+      "name": "swamp_tree",
+      "category": "prop",
+      "ok": true,
+      "tris": 586,
+      "bytes": 40880,
+      "budget": 2500,
+      "over_budget": false,
+      "seconds": 0.09
+    },
+    {
+      "name": "glow_mushroom",
+      "category": "prop",
+      "ok": true,
+      "tris": 700,
+      "bytes": 45584,
+      "budget": 2500,
+      "over_budget": false,
+      "seconds": 0.16
+    },
+    {
+      "name": "flooded_building",
+      "category": "building",
+      "ok": true,
+      "tris": 992,
+      "bytes": 67272,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.14
+    },
+    {
+      "name": "dock_pier",
+      "category": "building",
+      "ok": true,
+      "tris": 1770,
+      "bytes": 103128,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.15
+    },
+    {
+      "name": "scrap_pile",
+      "category": "prop",
+      "ok": true,
+      "tris": 556,
+      "bytes": 37804,
+      "budget": 2500,
+      "over_budget": false,
+      "seconds": 0.09
+    },
+    {
+      "name": "goblin_grunt",
+      "category": "character",
+      "ok": true,
+      "tris": 812,
+      "bytes": 58376,
+      "budget": 2500,
+      "over_budget": false,
+      "seconds": 0.16
+    },
+    {
+      "name": "boss_scrap",
+      "category": "boss",
+      "ok": true,
+      "tris": 1492,
+      "bytes": 98052,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.22
+    },
+    {
+      "name": "boss_alchemist",
+      "category": "boss",
+      "ok": true,
+      "tris": 1666,
+      "bytes": 105596,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.21
+    },
+    {
+      "name": "boss_king",
+      "category": "boss",
+      "ok": true,
+      "tris": 2480,
+      "bytes": 155840,
+      "budget": 6000,
+      "over_budget": false,
+      "seconds": 0.29
+    },
+    {
+      "name": "weapon_melee",
+      "category": "weapon",
+      "ok": true,
+      "tris": 528,
+      "bytes": 35656,
+      "budget": 800,
+      "over_budget": false,
+      "seconds": 0.1
+    },
+    {
+      "name": "weapon_ranged",
+      "category": "weapon",
+      "ok": true,
+      "tris": 602,
+      "bytes": 41356,
+      "budget": 800,
+      "over_budget": false,
+      "seconds": 0.11
+    }
+  ],
+  "total_tris": 24428,
+  "total_kb": 1529.6
+}
