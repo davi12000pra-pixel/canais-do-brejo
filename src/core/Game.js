@@ -100,10 +100,24 @@ export class Game {
       onAcceptQuest: (npcId) => this.handleAcceptQuest(npcId),
       onCompleteQuest: (npcId) => this.handleCompleteQuest(npcId),
       onVictoryContinue: () => this.continueAfterVictory(),
+      onToggleMute: () => this.toggleMute(),
+    });
+    this.ui.setMuted(this.sfx.isMuted());
+
+    // Desbloqueia o áudio no primeiro gesto do usuário e adiciona som de clique global aos botões
+    const unlockAudio = () => this.sfx.unlock();
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+    document.addEventListener('click', (e) => {
+      this.sfx.unlock();
+      if (e.target.closest('button')) this.sfx.playUiClick();
     });
 
     this.input.onKeyPress((code) => {
-      if (this.state === 'CUTSCENE' && code === 'Space') {
+      this.sfx.unlock();
+      if (code === 'KeyM') {
+        this.toggleMute();
+      } else if (this.state === 'CUTSCENE' && code === 'Space') {
         this.skipCutscene();
       } else if (this.state === 'PLAYING' && this.activeNpc && code === 'Escape') {
         this.closeNpcDialog();
@@ -246,11 +260,35 @@ export class Game {
     return DOCKS.find((d) => d.id === id) || DOCKS[0];
   }
 
+  toggleMute() {
+    const muted = this.sfx.toggleMute();
+    this.ui.setMuted(muted);
+    this.ui.showToast(muted ? 'Som desativado [M]' : 'Som ativado [M]', 1.6);
+  }
+
+  _attachPlayerToBoat() {
+    if (this.player.group.parent !== this.boat.group) {
+      this.boat.group.add(this.player.group);
+    }
+    // Posiciona o explorador bem visível sentado/firme no convés atrás da proa, olhando para +Z
+    this.player.group.position.set(0, 0.36, -0.35);
+    this.player.group.rotation.set(0, 0, 0);
+    this.player.setVisible(true);
+  }
+
+  _detachPlayerFromBoat() {
+    if (this.player.group.parent !== this.scene) {
+      this.scene.add(this.player.group);
+    }
+    this.player.group.rotation.set(0, this.boat.group.rotation.y, 0);
+  }
+
   _spawnAtDock(dockId) {
     const dock = this._getDock(dockId);
     this.lastDockId = dock.id;
     this.saveState.lastDockId = dock.id;
     this.inBoat = false;
+    this._detachPlayerFromBoat();
     this.player.setVisible(true);
     this.player.setPosition(dock.footSpawn.x, dock.footSpawn.z, dock.rotY + Math.PI);
     this.boat.setPosition(dock.boatSpawn.x, dock.boatSpawn.z, dock.boatSpawn.rotY);
@@ -258,6 +296,8 @@ export class Game {
   }
 
   startNewGame() {
+    this.sfx.playStartGame();
+    this.sfx.playCutsceneWhoosh();
     this.saveState = createDefaultSave();
     SaveSystem.save(this.saveState);
     this.activePanel = null;
@@ -285,6 +325,7 @@ export class Game {
 
   continueGame() {
     if (!SaveSystem.hasSave()) return;
+    this.sfx.playStartGame();
     this.saveState = SaveSystem.load();
     this.activePanel = null;
     this.activeNpc = null;
@@ -309,6 +350,7 @@ export class Game {
 
   skipCutscene() {
     if (this.state !== 'CUTSCENE') return;
+    this.sfx.playCutsceneWhoosh();
     this.cutscene.skip();
   }
 
@@ -323,6 +365,7 @@ export class Game {
   setPaused(paused) {
     if (this.state !== 'PLAYING' && this.state !== 'PAUSED') return;
     this.state = paused ? 'PAUSED' : 'PLAYING';
+    this.sfx.playPauseToggle(paused);
     this.ui.setState(this.state);
     if (!paused) this.ui.showControls(false);
   }
@@ -338,6 +381,7 @@ export class Game {
     this.saveState.lastDockId = this.lastDockId;
     const ok = SaveSystem.save(this.saveState);
     if (ok && showFeedback) {
+      this.sfx.playSave();
       this.ui.flashSaved();
       this.ui.showToast('Progresso salvo!', 1.8);
     } else if (ok) {
@@ -360,6 +404,7 @@ export class Game {
 
   _triggerEmergencyUnstuck(reason = 'Destravado! Retornando à Doca Central.') {
     if (this.unstuckCooldown > 0) return;
+    this.sfx.playUnstuck();
     this._spawnAtDock('doca_central');
     this.combat.resetBosses();
     this.unstuckCooldown = 3.0;
@@ -449,11 +494,13 @@ export class Game {
 
     if (this.saveState.hp <= 0) {
       // Morte sem perder materiais: ressuscita na Ilha Central!
+      this.sfx.playPlayerDeath();
       this.saveState.hp = 100;
       this.combat.resetBosses();
       this._spawnAtDock('doca_central');
       this._snapCameraToActiveTarget();
       this.saveProgress(false);
+      setTimeout(() => this.sfx.playRespawn(), 350);
       this.ui.showToast('Você caiu! Ressuscitando na Ilha Central (seus materiais estão seguros).', 3.8);
     }
   }
@@ -467,6 +514,7 @@ export class Game {
 
   closeStationPanel() {
     this.activePanel = null;
+    this.sfx.playPanelClose();
     this.ui.closeStationPanel();
     this.input.clearFrame();
   }
@@ -480,6 +528,7 @@ export class Game {
 
   closeNpcDialog() {
     this.activeNpc = null;
+    this.sfx.playPanelClose();
     this.ui.closeNpcDialog();
     this.input.clearFrame();
   }
@@ -490,7 +539,7 @@ export class Game {
     this.saveState.quests[npcId] = 'active';
     this.npcs.syncWithSave(this.saveState);
     this.ui.updateQuestTracker(this.saveState);
-    this.sfx.playPanelOpen();
+    this.sfx.playQuestAccept();
     this.ui.showToast(`Missão aceita: ${npc.questTitle}!`, 2.6);
     this.saveProgress(false);
     this.closeNpcDialog();
@@ -514,7 +563,7 @@ export class Game {
     this.ui.updateInventory(this.saveState.inventory);
     this.ui.updateQuestTracker(this.saveState);
     this.world.spawnGoldenBurst(npc.x, 1.8, npc.z, 34);
-    this.sfx.playBuildSuccess();
+    this.sfx.playQuestComplete();
     this.ui.showToast(`Missão concluída: ${npc.questTitle}!`, 3.2);
     this.saveProgress(false);
     this.ui.renderNpcDialog(npcId, this.saveState);
@@ -610,7 +659,7 @@ export class Game {
       this.npcs.syncWithSave(this.saveState);
       this.ui.updateQuestTracker(this.saveState);
       this.world.spawnGoldenBurst(target.x, 1.4, target.z, 26);
-      this.sfx.playBuildSuccess();
+      this.sfx.playQuestProgress();
       this.ui.showToast('Bigorna do Bento recuperada! Volte à Ilha Central.', 3.0);
       this.saveProgress(false);
     } else if (target.kind === 'clara_goblin') {
@@ -619,7 +668,7 @@ export class Game {
       this.npcs.syncWithSave(this.saveState);
       this.ui.updateQuestTracker(this.saveState);
       this.world.spawnGoldenBurst(target.x, 1.3, target.z, 22);
-      this.sfx.playForgeHit();
+      this.sfx.playQuestProgress();
       const cnt = Math.min(2, this.saveState.questProgress.claraGoblinsCleared);
       this.ui.showToast(`Goblin espantado! (${cnt}/2 perto da Casa da Clara)`, 2.6);
       this.saveProgress(false);
@@ -658,6 +707,7 @@ export class Game {
         npcBonus + boatCargoBonus + forgeScrapBonus,
       );
       if (collected) {
+        this.sfx.playCollect(collected.def.rarity);
         this.ui.updateInventory(this.saveState.inventory);
         const proj = collected.worldPos.clone().project(this.camera);
         const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
@@ -703,7 +753,8 @@ export class Game {
           this.boat.setPosition(dock.boatSpawn.x, dock.boatSpawn.z, dock.boatSpawn.rotY);
         }
         this.inBoat = true;
-        this.player.setVisible(false);
+        this._attachPlayerToBoat();
+        this.sfx.playBoardBoat();
         this.lastDockId = dock.id;
         this.ui.showToast('Embarcou na jangada! Use W A S D para navegar.', 2.2);
       }
@@ -715,9 +766,11 @@ export class Game {
       );
       if (dist <= 7.5) {
         this.inBoat = false;
+        this._detachPlayerFromBoat();
         this.boat.setPosition(dock.boatSpawn.x, dock.boatSpawn.z, dock.boatSpawn.rotY);
         this.player.setPosition(dock.footSpawn.x, dock.footSpawn.z, dock.rotY + Math.PI);
         this.player.setVisible(true);
+        this.sfx.playDisembarkBoat();
         this.lastDockId = dock.id;
         this.saveProgress(false);
         this.ui.showToast(`Desembarcou em ${dock.label}.`, 2.2);
@@ -861,13 +914,16 @@ export class Game {
 
         if (this.inBoat) {
           this.boat.updateDriving(dt, this.elapsed, this.input);
-          this.player.group.position.copy(this.boat.group.position);
+          if (this.boat.justBoosted) this.sfx.playBoatBoost();
+          this.player.updateRiding(this.elapsed, this.boat.speed);
         } else {
           this.player.update(dt, this.elapsed, this.input, this.camYaw);
+          if (this.player.justJumped) this.sfx.playJumpDodge();
           this.boat.updateIdle(dt, this.elapsed);
         }
       } else {
         this.input.consumeClicks();
+        if (this.inBoat) this.player.updateRiding(this.elapsed, 0);
         this.boat.updateIdle(dt, this.elapsed);
       }
 
@@ -896,6 +952,20 @@ export class Game {
       if (regenActive && this.saveState.hp < 100) {
         this.saveState.hp = Math.min(100, this.saveState.hp + dt * 10);
       }
+
+      // Atualiza áudio ambiente e dinâmico (passos, água, motor/remo, cura, fauna)
+      this.sfx.updateAmbient(dt, this.elapsed, {
+        state: this.state,
+        inBoat: this.inBoat,
+        boatSpeed: this.boat.speed,
+        hasEngine: Number(this.saveState.boatUpgrades?.engine || 0) >= 1,
+        boostActive: this.boat.boostTimer > 0,
+        movingOnFoot: !this.inBoat && this.player.isMoving,
+        sprinting: !this.inBoat && this.player.isSprinting,
+        regenActive,
+        isDamaged: this.saveState.hp < 100,
+        purifiedLevel: this.combat.getDefeatedBossCount(),
+      });
 
       let promptText = '';
       let promptColor = '';
@@ -986,6 +1056,14 @@ export class Game {
         this.autoSaveTimer = 0;
         this.saveProgress(false);
       }
+    }
+
+    if (this.state !== 'PLAYING') {
+      this.sfx.updateAmbient(dt, this.elapsed, {
+        state: this.state,
+        inBoat: false,
+        purifiedLevel: this.combat ? this.combat.getDefeatedBossCount() : 0,
+      });
     }
 
     this.input.clearFrame();

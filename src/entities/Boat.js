@@ -38,6 +38,7 @@ export class Boat {
     this.maxSpeed = 10.0;
     this.boostTimer = 0;
     this.boostCooldown = 0;
+    this.justBoosted = false;
     this.lastValid = { x: 23, z: 0 };
     this.validTimer = 0;
     this.stuckTimer = 0;
@@ -236,9 +237,11 @@ export class Boat {
     if (input.isDown('KeyA') || input.isDown('ArrowLeft')) steer += 1;
     if (input.isDown('KeyD') || input.isDown('ArrowRight')) steer -= 1;
 
+    this.justBoosted = false;
     if ((input.consumePress('ShiftLeft') || input.consumePress('ShiftRight')) && this.boostCooldown <= 0) {
       this.boostTimer = 0.7;
       this.boostCooldown = 1.9;
+      this.justBoosted = true;
     }
 
     // Inércia angular suave na água

@@ -54,6 +54,8 @@ export class Player {
     };
 
     this.walkPhase = 0;
+    this.isMoving = false;
+    this.justJumped = false;
     this.meleeAnim = 0;
     this.rangedAnim = 0;
     this.hurtFlash = 0;
@@ -189,9 +191,11 @@ export class Player {
     }
 
     // Espaço = esquiva / pulo ágil com arco vertical suave
+    this.justJumped = false;
     if (input.consumePress('Space') && this.dodgeCooldown <= 0 && this.dodgeTimer <= 0) {
       this.dodgeTimer = this.dodgeDuration;
       this.dodgeCooldown = 0.65;
+      this.justJumped = true;
       if (hasInput) {
         this.dodgeDir.set(moveX, moveZ).normalize();
       } else {
@@ -241,6 +245,7 @@ export class Player {
     }
 
     this.group.position.y = LAND_Y + jumpOffset;
+    this.isMoving = movingSpeed > 0.2 && jumpOffset <= 0.05;
 
     // Atualiza lastValidPosition a cada 0.5s
     this.validTimer += dt;
@@ -276,6 +281,33 @@ export class Player {
 
     // Animação procedural de caminhada / corrida / pulo-esquiva / idle
     this._animate(dt, time, movingSpeed, jumpOffset > 0.05);
+  }
+
+  /** Animação do explorador sentado/pilotando em cima da jangada/barco. */
+  updateRiding(time, boatSpeed = 0) {
+    const p = this.parts;
+    this.lanternLight.intensity = 9.0 + Math.sin(time * 9.1) * 0.9 + Math.sin(time * 16.3) * 0.4;
+    // Pose sentada/firme no convés segurando lanterna à frente e remando/guiando
+    const sway = Math.sin(time * 2.2) * 0.05;
+    const drive = Math.min(1, Math.abs(boatSpeed) / 10);
+    if (p.legL) p.legL.rotation.x = -1.15;
+    if (p.legR) p.legR.rotation.x = -1.15;
+    if (p.body) {
+      p.body.position.y = 0.9;
+      p.body.rotation.x = 0.06 + drive * 0.08 + sway;
+    }
+    if (p.armL) {
+      // Braço da lanterna levemente erguido
+      p.armL.rotation.x = -0.68 + Math.sin(time * 2.8) * 0.06;
+    }
+    if (p.armR) {
+      // Braço direito acompanhando o remo/direção
+      p.armR.rotation.x = -0.55 + Math.sin(time * (1.8 + drive * 3.5)) * (0.08 + drive * 0.28);
+      p.armR.rotation.z *= 0.8;
+    }
+    if (p.head) {
+      p.head.rotation.y = Math.sin(time * 1.1) * 0.14;
+    }
   }
 
   _animate(dt, time, speed, inAir) {

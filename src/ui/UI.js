@@ -76,6 +76,7 @@ export class UI {
     onAcceptQuest,
     onCompleteQuest,
     onVictoryContinue,
+    onToggleMute,
   }) {
     this.callbacks = {
       onNewGame,
@@ -93,6 +94,7 @@ export class UI {
       onAcceptQuest,
       onCompleteQuest,
       onVictoryContinue,
+      onToggleMute,
     };
 
     const matSlotsHtml = MATERIAL_ORDER.map((id) => {
@@ -109,6 +111,9 @@ export class UI {
 
     this.root = document.getElementById('ui-root');
     this.root.innerHTML = `
+      <!-- BOTÃO GLOBAL DE ÁUDIO (MUDO/SOM) -->
+      <button id="btn-audio-toggle" class="audio-toggle" type="button" title="Ligar/Desligar som [M]" aria-label="Alternar som">🔊</button>
+
       <!-- FLASH DE DANO -->
       <div id="damage-flash" class="damage-flash"></div>
 
@@ -330,6 +335,7 @@ export class UI {
       victoryStats: document.getElementById('victory-stats'),
       btnVictoryContinue: document.getElementById('btn-victory-continue'),
       btnVictoryMenu: document.getElementById('btn-victory-menu'),
+      btnAudioToggle: document.getElementById('btn-audio-toggle'),
       loading: document.getElementById('screen-loading'),
       loadingFill: document.getElementById('loading-bar-fill'),
       loadingText: document.getElementById('loading-text'),
@@ -411,6 +417,7 @@ export class UI {
     this.el.btnPauseMenu.addEventListener('click', () => this.callbacks.onMainMenu());
     this.el.btnVictoryContinue.addEventListener('click', () => this.callbacks.onVictoryContinue?.());
     this.el.btnVictoryMenu.addEventListener('click', () => this.callbacks.onMainMenu());
+    this.el.btnAudioToggle.addEventListener('click', () => this.callbacks.onToggleMute?.());
 
     // Delegação de clique dentro dos 3 painéis interativos
     this.el.stationBody.addEventListener('click', (e) => {
@@ -439,6 +446,13 @@ export class UI {
         wrap.innerHTML = `<img class="mat-thumb hud-thumb" src="${src}" alt="${m.short}" style="--mat-color:${m.colorHex}" />`;
       }
     }
+  }
+
+  setMuted(muted) {
+    if (!this.el.btnAudioToggle) return;
+    this.el.btnAudioToggle.textContent = muted ? '🔇' : '🔊';
+    this.el.btnAudioToggle.classList.toggle('is-muted', Boolean(muted));
+    this.el.btnAudioToggle.title = muted ? 'Ativar som [M]' : 'Desativar som [M]';
   }
 
   setLoadingProgress(done, total, name) {
